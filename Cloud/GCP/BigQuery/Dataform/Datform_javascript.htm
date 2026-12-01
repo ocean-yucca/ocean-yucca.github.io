@@ -121,6 +121,16 @@ module.exports = {
                 <center><img src = "img/dataform_9.png" width=45%></center>
         </div>
         <div class = "block">
+          <pre class = "prettyprint linenums">
+/* definitions/california_housing.js */
+declare({
+  database: "data-508912",
+  schema: "test",
+  name: "housing"
+});
+          </pre>
+        </div>
+        <div class = "block">
         	<pre class = "prettyprint linenums">
 /* definitions.housing_by_price.js */
 const categories = [
@@ -140,6 +150,155 @@ categories.forEach(category => {
   `);
 });
         	</pre>
+        </div>
+        <div class = "subtitle">Converting SQLX to JS</div>
+        <div class = "block">
+          <pre class = "prettyprint linenums">
+config {
+  type: "table",
+  schema: "test",
+  name: "housing_output",
+  description: "Housing records",
+  tags: ["housing"],
+
+  bigquery: {
+    partitionBy: "DATE(load_timestamp)",
+    clusterBy: ["state"]
+  },
+
+  assertions: {
+    nonNull: ["median_house_value"]
+  }
+}
+
+SELECT *
+FROM ${ref("housing")}
+          </pre>
+        </div>
+        <div class = "block">
+          <pre class = "prettyprint linenums">
+publish("housing_output", {
+  type: "table",
+  schema: "test",
+  description: "Housing records",
+  tags: ["housing"],
+
+  bigquery: {
+    partitionBy: "DATE(load_timestamp)",
+    clusterBy: ["state"]
+  },
+
+  assertions: {
+    nonNull: ["median_house_value"]
+  }
+}).query(ctx => `
+  SELECT *
+  FROM ${ctx.ref("housing")}
+  `);
+          </pre>
+        </div>
+        <div class = "subtitle">Types</div>
+        <div class = "block">
+          <pre class = "prettyprint linenums">
+# declare
+declare({
+  database: "data-508912",
+  schema: "test",
+  name: "housing"
+});
+          </pre>
+        </div>
+        <div class = "block">
+          <pre class = "prettyprint linenums">
+# table
+publish("housing_output", {
+  type: "table",
+  database: "data-508912",
+  schema: "test",
+  description: "Housing records",
+  tags: ["housing"],
+  assertions: {
+    nonNull: ["median_house_value"]
+  }
+
+}).query(ctx => `
+  SELECT *
+  FROM ${ctx.ref("housing")}
+`);
+          </pre>
+        </div>
+        <div class = "block">
+          <pre class = "prettyprint linenums">
+# view
+publish("housing_view", {
+  type: "view",
+  database: "data-508912",
+  schema: "test",
+  description: "Housing summary by state",
+  tags: ["housing"]
+
+}).query(ctx => `
+  SELECT
+    state,
+    COUNT(*) AS total_houses,
+    AVG(median_house_value) AS avg_house_value
+  FROM ${ctx.ref("housing")}
+  GROUP BY state
+`);
+          </pre>
+        </div>
+        <div class = "block">
+          <pre class = "prettyprint linenums">
+# operate
+operate("housing_operations").queries(ctx => `
+  CREATE TABLE IF NOT EXISTS
+    \`data-508912.test.housing_backup\` AS
+  SELECT *
+  FROM ${ctx.ref("housing")}
+`);
+          </pre>
+        </div>
+        <div class = "block">
+          <pre class = "prettyprint linenums">
+# Incremental
+publish("housing_incremental", {
+  type: "incremental",
+  database: "data-508912",
+  schema: "test",
+  description: "Incremental housing records",
+  tags: ["housing"],
+
+  bigquery: {
+    partitionBy: "DATE(load_timestamp)",
+    clusterBy: ["state"]
+  }
+
+}).query(ctx => `
+  SELECT *
+  FROM ${ctx.ref("housing")}
+
+  ${ctx.when(ctx.incremental(), `
+    WHERE load_timestamp > (
+      SELECT COALESCE(
+        MAX(load_timestamp),
+        TIMESTAMP('1970-01-01')
+      )
+      FROM ${ctx.self()}
+    )
+  `)}
+`);
+          </pre>
+        </div>
+        <div class = "block">
+          <pre class = "prettyprint linenums">
+# Assertion
+assert("housing_assertion").query(ctx => `
+  SELECT *
+  FROM ${ctx.ref("housing")}
+  WHERE median_house_value IS NULL
+     OR median_house_value < 0
+`);
+          </pre>
         </div>
         <div class = "subtitle">Built-in Javascript Functions in Dataform</div>
         <div class = "block">
