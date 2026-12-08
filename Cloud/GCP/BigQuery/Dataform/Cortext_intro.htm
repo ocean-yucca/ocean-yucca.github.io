@@ -84,27 +84,43 @@ git clone https://github.com/GoogleCloudPlatform/cortex-framework.git
 # apply to entire Cortex project
 
 # SECTION: buildEnvironment
-buildProjectId # project id
+buildProjectId # project id, cortex-build uses builder which may perform validation with BigQuery jobs on GCP
 
 # SECTION: data
-bigQueryLocation # dataset location on BigQuery
+bigQueryLocation # dataset location on BigQuery, input/output datasets and BigQuery query jobs are on the same location
 
 namespaces # where Cortex finds the module code
-  name # module name
-  path # module path
+  name # namespace name, used in manifest.yaml to reference modulePath
+  path # directory which may contain multiple modules
 
 datasets # BigQuery datasets
-  id # dataset id
+  id # dataset id, used in dataSourceID and dataTargetID in modules in config/config.yaml
   projectId # project id of the dataset
   datasetId: # dataset name
 
 modules # modules to deploy
-  foundations # prepare and standardize source data
-  catalogs # register or integrate ataset metadata
-  products # create data tables
+  foundations # prepare and standardize source data, raw replicated source tables from source system tables
+    moduleID # module id
+    modulePath # module path in src/data_modules/[namespace]/[system_type]/[module_type]/[module_name]
+    dataSourceId # raw input dataset id, only one id
+    dataTargetId # foundation output dataset id, only one id
+    moduleSettings:
+      sapVersion # sap version is SAP S/4HANA
+      mandt: "100" # use records which value is "100" in column mandt
+    tableSettings # select table setting file in config/
+  catalogs # register or reference externally catalog or shared data to be used by modules listed in products
+  products # create business-ready data products
     moduleId # module id
-    modulePath # module path in src/data_modules
+    modulePath # module path in src/data_modules/[namespace]/[system_type]/[module_type]/[module_name]
+    # no dataSourceID
     dataTargetId # destination BigQuery dataset reference
+    # module-level dependency, is verified by cortex-build
+    # ctx.ref defines lineage and execution order in Dataform
+    dependencyBindings
+      # left is the dependency alias defined in manifest.yaml, right is the moduleId defined in config/config.yaml
+      # left is unique in its module manifest
+      # right is unique across configured modules
+      [dependency key]: [moduleId]
 
 # SECTION: deployment
   targets
@@ -115,6 +131,41 @@ modules # modules to deploy
       repositoryName # Dataform repository name
       workspaceName # Dataform workspace name
           </pre>
+        </div>
+        <div class = "block">
+          <pre class = "prettyprint linenums">
+# config/dir/table_settings.yaml
+s4 # SAP version
+  - source
+      tableName # raw SAP table in BigQuery
+    target
+      tableName # output table in BigQuery
+      bigQueryLabels # metadata labels
+      dataformTags # support selecting runs in Dataform
+      partitionDetails # parition target table
+      clustering # sorted blocks within partition
+          </pre>
+        </div>
+        <div class = "block">
+          <pre class = "prettyprint linenums">
+# manifest.yaml
+displayName # human-readable module metadata, not used in Dataform
+discription # module description, not used in builder
+category # used as BigQuery label in output tables
+  foundation # raw to foundation
+  source_aligned_product # foundation to product, resuable tables with minimal business-specific aggregation
+  consumption_product # foundation to product, analytics, scorecards, or decision-support tables
+type # define module specific type within a category, used in BigQuery metadata labels in output tables
+dependencies # define required upstream modules
+  [dependency_alias]: # used as the left side key in dependencyBindings in config/config.yaml
+    modulePath: [namespace].[system_type].[module_type].[module_name]
+# registered builder
+# sap_product, foundation/product tables to product tables
+# sap_bdc_product, input tables on SAP Business Data Cloud (BDC) to product tables
+# lakehouse_delta_share, share tables on BigLake/Lakehouse Delta Sharing to Dataform
+# if none of these standard builders can produce the required deployable Dataform output, create builder.py in module
+builder
+        </pre>
         </div>
         <div class = "subtitle">Workflow</div>
         <div class = "block">
