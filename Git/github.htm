@@ -1,48 +1,43 @@
 <!DOCTYPE html>
 <html>
-    <head>
-       <title>Github</title>
-       <meta http-equiv="Page-Enter" contect="revealTrans(duration=10,transtion= 50)">
-       <style>
-	       span {color: red}
-	</style>
-    </head>
-    <body bgcolor = white text = #4E6AAA link = silver alink = silver vlink = silver>
-	    <li>Repository
-		    <ul>
-			    <li><a href = "https://help.github.com/en/articles/permission-levels-for-a-user-account-repository">Collaborators</a>, has similar permission as the owner</li>
-		    </ul>
-	    </li>
-	    <li>Import Repository</li>
-	    <li>Github Pages
-		    <ul>
-			    <li><a href = "https://pages.github.com/">User and Organizaiton Pages</a>
-				    <ul>
-					    <li>https://<span>username</span>.github.io/</li>
-				    </ul>
-			    </li>
-			    <li>Project Pages
-				    <ul>
-					    <li>master</li>
-					    <li>gh-pages
-						    <ul>
-							    <li>Create gh-pages</li>
-							    <li>https://<span>username</span>.github.io/<span>projectName</span></li>
-						    </ul>
-					    </li>
-					    <li>docs</li>
-				    </ul>
-			    </li>
-		    </ul>
-	    </li>
-	    <li>Pull Request</li>
-	    <li>Gist</li>
-	    <li>Organization</li>
-	    <li>Project</li>
-	    <li>Reference
-		    <ul>
-			    <li><a href = "https://help.github.com/en/articles/user-organization-and-project-pages">User, Organization, and Project Pages</a></li>
-		    </ul>
-	    </li>
-    </body>
+	<head>
+		<title>GitHub</title>
+		<link rel="stylesheet" href="../css/atelier-sulphurpool-light.css" type="text/css">
+		<script src="../js/google-code-prettify/run_prettify.js?autoload=true&amp;lang=css"></script>
+		<style>
+			div.title {color: navy; font-weight: bold; width: 80%; font-size: 32px; text-align: center; position: relative; margin: auto;}
+			div.subtitle {color: navy; font-weight: bold; width: 80%; font-size: 24px; text-align: position: relative; margin: auto;}
+			div.block {color: navy; font-weight: bold; width: 80%; border-style: solid; padding: 5px; position: relative; margin: 10px auto; border-radius: 5px;}
+			span {color: red; font-weight: bold;}
+		</style>
+	</head>
+	<body>
+		<div class = "title">
+			.github
+		</div>
+		<div class = "block">
+			<p style = "text-align:center;"><img src = "img/github_1.png" width = "30%"></p>
+		</div>
+        <div class = "subtitle">CODEOWERS</div>
+		<div class = "block">
+			<ul>
+				<li>Assigns responsibility for different parts of a codebase to individuals or teams</li>
+				<li>When create a pull request, GitHub automatically requests a review from its designated code owners for review</li>
+				<li>In the pull request, mergesource branch to target branch, .github/CODEOWNERS should exist in <span>target branch</span></li>
+			</ul>
+		<pre class = "prettyprint linenums">
+.github/CODEOWNERS
+# Default owners for the entire repository
+*                       @my-org/developer_team
+
+# specify reviewer for a folder
+# when any changes in src/, will specify reviewer automatically when create pull request
+/src/                   @my-org/developer_team
+
+# specify reviewer for a file
+# # when any changes in README.md, will specify reviewer automatically when create pull request
+/README.md              @username
+		</pre>
+		</div>
+	</body>
 </html>
