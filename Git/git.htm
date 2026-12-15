@@ -563,6 +563,18 @@ doc/**/*.pdf
 
 			    </li>
 
+			    <li><span>git worktree</span>
+			    	<ul>
+			    		<li>git worktree add [folder_path] [branch_name], create a worktree from an existing branch</li>
+			    		<li>git worktree add -b [new_branch] [folder_path] main, create a new branch and worktree</li>
+			    		<li>git worktree list, list worktrees</li>
+			    		<li>git worktree move [old_path] [new_path], move a linked worktree to another path</li>
+			    		<li>git worktree remove [folder_path], remove a linked worktree folder</li>
+			    		<li>git worktree lock [folder_path], prevent from prune, move, or remove</li>
+			    		<li>git worktree prune, remove link when worktree folders were manually removed</li>
+			    	</ul>
+			    </li>
+
 			    <li><span>git rebase</span>
 			    	<ul>
 			    		<li>git rebase [base], rebase the current branch to the base branch</li>
