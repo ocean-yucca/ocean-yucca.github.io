@@ -167,6 +167,37 @@ dependencies # define required upstream modules
 builder
         </pre>
         </div>
+        <div class = "block">
+          <pre class = "prettyprint linenums">
+# table_setting.default.yaml
+s4:
+  tableName # file name in definitions/
+    # table, create table/overwrite existing table
+    # view, create BigQuery view
+    # incremental, update table
+    materializatioType # whether the model is a table, view, or incrementala table
+    partitionDetails # BigQuery partitioning rule
+    clusterDetails # BigQuery clustering columns
+    bigQueryLabels # BigQuery metadata labels
+    dataformTags # Dataform action tags
+          </pre>
+        </div>
+        <div class = "block">
+          <pre class = "prettyprint linenums">
+# sap_product_builder.py
+parameters
+  module_id # module id, config/config.yaml
+  module_config # configuration for the current product module, config/config.yaml
+  global_config # global configuration, config/config.yaml
+  manifest # module/manifest.yaml
+  base_dir # project root directory
+  annotations_dir # module/annotations
+  output_dir # dist/
+  module_dir_name # current module directory
+  sources_registry # for LakehouseCatalog builder
+  table_settings_file # module/table_setting.default.yaml
+          </pre>
+        </div>
         <div class = "subtitle">Workflow</div>
         <div class = "block">
                 <center><img src = "img/Cortex_7.png" width=80%></center>
@@ -198,6 +229,15 @@ uv run cortex-deploy --config config/config.yaml
           <pre class = "prettyprint linenums">
 # execution on Dataform
           </pre>
+        </div><div class = "subtitle">Build</div>
+        <div class = "block">
+                <center><img src = "img/Cortex_9.png" width=80%></center>
+        </div>
+        <div class = "block">
+                <center><img src = "img/Cortex_10.png" width=90%></center>
+        </div>
+        <div class = "block">
+                <center><img src = "img/Cortex_11.png" width=90%></center>
         </div>
         <div class = "subtitle">Deployment</div>
         <div class = "block">
